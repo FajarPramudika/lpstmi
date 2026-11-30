@@ -90,5 +90,8 @@ foreach (call_user_func(function () {
 	}
 }
 
+// Redirect slug lama yang berubah di situs live.
+$route['visi-dan-misi'] = 'pages/redirect_visi_misi';
+
 // Selain itu: permalink post WordPress satu segmen (/judul-post). Harus paling akhir.
 $route['(:any)'] = 'posts/single/$1';

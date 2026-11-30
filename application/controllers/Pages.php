@@ -39,6 +39,14 @@ class Pages extends MY_Controller {
 		$this->render_not_found();
 	}
 
+	/**
+	 * Redirect 301 slug lama Visi dan Misi ke slug baru.
+	 */
+	public function redirect_visi_misi()
+	{
+		redirect('visi-misi-tujuan-sasaran', 'location', 301);
+	}
+
 	public function show($slug)
 	{
 		$this->config->load('pages');

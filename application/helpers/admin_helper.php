@@ -55,7 +55,7 @@ if ( ! function_exists('root_slug_conflict'))
 	function root_slug_conflict($slug, $other)
 	{
 		$reserved = array('admin', 'assets', 'author', 'category', 'download', 'error-404', 'feed', 'home', 'page', 'search',
-			'tag', 'tools', 'wp-admin', 'wp-content', 'wp-includes', 'wp-json');
+			'tag', 'tools', 'visi-dan-misi', 'wp-admin', 'wp-content', 'wp-includes', 'wp-json');
 		if (in_array($slug, $reserved, TRUE))
 		{
 			return TRUE;

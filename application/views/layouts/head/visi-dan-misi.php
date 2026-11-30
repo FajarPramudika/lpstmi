@@ -44,7 +44,8 @@
 <link rel='stylesheet' id='elementor-post-9-css' href='<?= base_url('wp-content/uploads/elementor/css/post-97ec8.css?ver=1753427737') ?>' media='all' />
 <link rel='stylesheet' id='font-awesome-5-all-css' href='<?= base_url('wp-content/plugins/elementor/assets/lib/font-awesome/css/all.min55cb.css?ver=3.30.3') ?>' media='all' />
 <link rel='stylesheet' id='font-awesome-4-shim-css' href='<?= base_url('wp-content/plugins/elementor/assets/lib/font-awesome/css/v4-shims.min55cb.css?ver=3.30.3') ?>' media='all' />
-<link rel='stylesheet' id='elementor-post-786-css' href='<?= base_url('wp-content/uploads/elementor/css/post-78652e0.html?ver=1785723978') ?>' media='all' />
+<link rel='stylesheet' id='widget-menu-anchor-css' href='<?= base_url('wp-content/plugins/elementor/assets/css/widget-menu-anchor.min55cb.css?ver=3.30.3') ?>' media='all' />
+<link rel='stylesheet' id='elementor-post-786-css' href='<?= base_url('wp-content/uploads/elementor/css/post-786.css?ver=1792482463') ?>' media='all' />
 <link rel='stylesheet' id='blocksy-pro-search-input-styles-css' href='<?= base_url('wp-content/plugins/blocksy-companion-pro/framework/premium/static/bundle/search-input.min9027.css?ver=2.0.26') ?>' media='all' />
 <link rel='stylesheet' id='elementor-gf-local-roboto-css' href='<?= base_url('wp-content/uploads/elementor/google-fonts/css/robotoa213.css?ver=1742619209') ?>' media='all' />
 <link rel='stylesheet' id='elementor-gf-local-robotoslab-css' href='<?= base_url('wp-content/uploads/elementor/google-fonts/css/robotoslabd536.css?ver=1742619213') ?>' media='all' />

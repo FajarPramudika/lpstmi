@@ -42,6 +42,36 @@ Balas user dalam **Bahasa Indonesia**.
 - Session (file) di `application/cache/sessions/`, hanya dimuat di `/admin`. CSRF aktif (`csrf_token`, tidak diregenerasi).
   `sess_regenerate_destroy = TRUE`: data session lama ikut dihapus saat ID diputar, jadi ID lama langsung tidak berlaku.
 
+### Setup mesin baru (Debian: PHP 7.3 + MariaDB + seed)
+
+Jika skrip `setup_env-debian.sh` dan `setup_project.sh` dihapus dari repo, langkah setup lokal di Debian adalah:
+
+```bash
+# 1. Pasang PHP 7.3 (PPA Sury) & MariaDB
+sudo apt update && sudo apt install -y apt-transport-https lsb-release ca-certificates curl
+sudo curl -sSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
+sudo dpkg -i /tmp/debsuryorg-archive-keyring.deb
+sudo sh -c 'echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ $(lsb_release -sc) main" > /etc/apt/sources.list.d/php.list'
+sudo apt update
+sudo apt install -y php7.3-cli php7.3-mysqli php7.3-gd php7.3-mbstring php7.3-json php7.3-xml mariadb-server
+
+# 2. Pastikan MariaDB berjalan, lalu buat database & user terbatas
+sudo service mariadb start
+DB_PASS=$(openssl rand -hex 12)
+sudo mysql -e "CREATE DATABASE IF NOT EXISTS lpstmi_db CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+sudo mysql -e "CREATE USER IF NOT EXISTS 'lpstmi_app'@'127.0.0.1' IDENTIFIED BY '${DB_PASS}';"
+sudo mysql -e "ALTER USER 'lpstmi_app'@'127.0.0.1' IDENTIFIED BY '${DB_PASS}';"
+sudo mysql -e "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, REFERENCES ON lpstmi_db.* TO 'lpstmi_app'@'127.0.0.1';"
+sudo mysql -e "FLUSH PRIVILEGES;"
+
+# 3. Kredensial lokal, migrasi, seed, & akun admin awal
+cp application/config/database.local.php.example application/config/database.local.php
+sed -i "s/'password' => ''/'password' => '${DB_PASS}'/" application/config/database.local.php
+php7.3 index.php tools migrate
+php7.3 index.php tools import_seed
+php7.3 index.php tools set_login admin_tro <username> admin
+```
+
 ## Deploy ke produksi
 
 Hasil audit keamanan 2026-09-20. Yang **sudah dikerjakan di kode** (temuan 1, 4, 5):
@@ -59,10 +89,11 @@ SetEnv CI_BASE_URL https://stmi.ac.id/
 ```
 
 - Jangan menyalin `application/config/database.local.php` ke server produksi (env yang dipakai, dan env menimpa file itu).
-- **`stmi.ac.id-clone/` tidak ikut ke produksi**: situs tidak membacanya saat melayani pengunjung (diuji 2026-09-21 pada
+- **`stmi.ac.id-clone/` & file setup/dokumentasi tidak ikut ke produksi**: situs tidak membacanya saat melayani pengunjung (diuji 2026-09-21 pada
   salinan tanpa clone: 500 URL publik + 367 halaman admin + simpan ulang 218 halaman/post, tanpa error). Clone hanya dipakai
-  perintah CLI (`convert`, `check`, `verify`, `verify_db`, `import_*`). Salin dengan
-  `git archive --format=tar HEAD | tar -x -C <tujuan> --exclude='stmi.ac.id-clone'` (tanpa `.git` juga).
+  perintah CLI (`convert`, `check`, `verify`, `verify_db`, `import_*`), sedangkan `setup_*.sh`, `*.md`, dan `*.pdf`
+  tidak dibutuhkan di docroot (dan `*.sh` tidak diblokir `.htaccess`, sehingga membocorkan detail DB/setup bila tertinggal). Salin dengan:
+  `git archive --format=tar HEAD | tar -x -C <tujuan> --exclude='stmi.ac.id-clone' --exclude='setup_*.sh' --exclude='*.md' --exclude='*.pdf'` (tanpa `.git` juga).
 - `.htaccess` memblokir `.git`/`.gitignore` (`RewriteRule (^|/)\.git - [F,L]`) dan `stmi.ac.id-clone/` sebagai jaring
   pengaman bila docroot berupa hasil `git clone` — riwayat git memuat password root MariaDB lama (commit `6fac9df`).
 - CLI di produksi **tidak** membaca `SetEnv` vhost: muat env dari file (`set -a; . /etc/lpstmi.env; set +a`) sebelum
